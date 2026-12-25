@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../otp/otp_account.dart';
 import '../../state/accounts.dart';
+import '../common/app_icon.dart';
 import '../common/context.dart';
 import '../common/feedback.dart';
 import '../common/placeholder_view.dart';
 import '../settings/settings_screen.dart';
+import '../transfer/import_flow.dart';
 import 'account_tile.dart';
 import 'add_account_sheet.dart';
 
@@ -29,43 +31,114 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final ThemeData(:colorScheme, :textTheme) = Theme.of(context);
+    ref.listen(accountsProvider, (_, next) {
+      if ((next.value?.isEmpty ?? false) && _search.text.isNotEmpty) {
+        _search.clear();
+      }
+    });
     final accounts = ref.watch(accountsProvider);
+    final accountCount = accounts.value?.length ?? 0;
+    final hasAccounts = accounts.hasValue && accountCount > 0;
+
     return Scaffold(
       body: SafeArea(
         child: Column(
           children: [
             Padding(
-              padding: context.pageInsets(top: 12, end: 4),
-              child: SearchBar(
-                controller: _search,
-                hintText: l10n.searchHint,
-                elevation: const WidgetStatePropertyAll(0),
-                leading: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8),
-                  child: Icon(Icons.search),
-                ),
-                trailing: [
-                  if (_search.text.isNotEmpty)
-                    IconButton(
-                      tooltip: l10n.clearSearch,
-                      onPressed: () => setState(_search.clear),
-                      icon: const Icon(Icons.close),
+              padding: context.pageInsets(top: 10, end: hasAccounts ? 8 : 4),
+              child: Row(
+                children: [
+                  const AppIcon(size: 32),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            l10n.appTitle,
+                            style: textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -0.2,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        if (hasAccounts) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: colorScheme.secondaryContainer,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              '$accountCount',
+                              style: textTheme.labelMedium?.copyWith(
+                                color: colorScheme.onSecondaryContainer,
+                                fontWeight: FontWeight.w600,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
+                  ),
                   IconButton(
                     tooltip: l10n.settings,
                     onPressed: () => context.push(const SettingsScreen()),
                     icon: const Icon(Icons.settings_outlined),
                   ),
                 ],
-                onChanged: (_) => setState(() {}),
               ),
             ),
+            if (hasAccounts)
+              Padding(
+                padding: context.pageInsets(top: 2, end: 8),
+                child: SearchBar(
+                  controller: _search,
+                  hintText: l10n.searchHint,
+                  elevation: const WidgetStatePropertyAll(0),
+                  backgroundColor: WidgetStatePropertyAll(
+                    colorScheme.surfaceContainerHigh.withValues(alpha: 0.7),
+                  ),
+                  constraints: const BoxConstraints(
+                    minHeight: 46,
+                    maxHeight: 46,
+                  ),
+                  padding: const WidgetStatePropertyAll(
+                    EdgeInsets.symmetric(horizontal: 12),
+                  ),
+                  leading: Icon(
+                    Icons.search,
+                    size: 20,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  trailing: [
+                    if (_search.text.isNotEmpty)
+                      IconButton(
+                        tooltip: l10n.clearSearch,
+                        visualDensity: VisualDensity.compact,
+                        onPressed: () => setState(_search.clear),
+                        icon: const Icon(Icons.close, size: 20),
+                      ),
+                  ],
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
             Expanded(
               child: switch (accounts) {
                 AsyncValue(hasError: true) => const _VaultError(),
                 AsyncValue(:final value?) => _AccountList(
                   value,
                   query: _search.text,
+                  onClearSearch: () => setState(_search.clear),
                 ),
                 _ => const Center(child: CircularProgressIndicator()),
               },
@@ -85,24 +158,46 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 }
 
 class _AccountList extends ConsumerWidget {
-  const _AccountList(this.accounts, {required this.query});
+  const _AccountList(
+    this.accounts, {
+    required this.query,
+    required this.onClearSearch,
+  });
 
   final List<OtpAccount> accounts;
   final String query;
+  final VoidCallback onClearSearch;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     if (accounts.isEmpty) {
       return PlaceholderView(
-        icon: Icons.shield_outlined,
+        leading: const AppIcon(size: 76, showShadow: true),
         title: l10n.noAccounts,
         message: l10n.noAccountsHint,
+        actions: [
+          OutlinedButton.icon(
+            onPressed: () => guard(context, () => importFile(context, ref)),
+            icon: const Icon(Icons.file_open_outlined, size: 18),
+            label: Text(l10n.importFile),
+          ),
+        ],
       );
     }
     final visible = accounts.where((it) => it.matches(query)).toList();
     if (visible.isEmpty) {
-      return PlaceholderView(icon: Icons.search_off, title: l10n.noMatches);
+      return PlaceholderView(
+        icon: Icons.search_off_rounded,
+        title: l10n.noMatches,
+        actions: [
+          TextButton.icon(
+            onPressed: onClearSearch,
+            icon: const Icon(Icons.close, size: 18),
+            label: Text(l10n.clearSearch),
+          ),
+        ],
+      );
     }
     return ReorderableListView.builder(
       // Leaves room for the floating action button.

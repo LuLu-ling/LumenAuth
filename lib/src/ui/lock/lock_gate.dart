@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../state/app_lock.dart';
+import '../common/app_icon.dart';
 import '../common/context.dart';
 import '../common/placeholder_view.dart';
 
@@ -62,17 +63,42 @@ class _LockScreenState extends ConsumerState<_LockScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: PlaceholderView(
-      icon: Icons.lock_outline,
-      title: context.l10n.appLocked,
-      actions: [
-        FilledButton.icon(
-          onPressed: () => _lock.unlock(context.l10n.authenticationReason),
-          icon: const Icon(Icons.lock_open),
-          label: Text(context.l10n.unlock),
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Scaffold(
+      body: PlaceholderView(
+        leading: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            const AppIcon(size: 76, showShadow: true),
+            Positioned(
+              right: -6,
+              bottom: -6,
+              child: Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: colorScheme.primaryContainer,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: colorScheme.surface, width: 2.5),
+                ),
+                child: Icon(
+                  Icons.lock_outline_rounded,
+                  size: 16,
+                  color: colorScheme.onPrimaryContainer,
+                ),
+              ),
+            ),
+          ],
         ),
-      ],
-    ),
-  );
+        title: context.l10n.appLocked,
+        actions: [
+          FilledButton.icon(
+            onPressed: () => _lock.unlock(context.l10n.authenticationReason),
+            icon: const Icon(Icons.lock_open_rounded),
+            label: Text(context.l10n.unlock),
+          ),
+        ],
+      ),
+    );
+  }
 }

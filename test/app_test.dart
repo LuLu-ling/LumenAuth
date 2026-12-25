@@ -61,6 +61,10 @@ void main() {
 
     await tapText(tester, '287 082');
     expect(clipboard, '287082');
+    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.check_rounded), findsNothing);
   });
 
   testWidgets('imports a setup link from the clipboard', (tester) async {
@@ -76,6 +80,13 @@ void main() {
   testWidgets('searches, edits and deletes accounts', (tester) async {
     final vault = FakeVault([account('Acme'), account('Globex')]);
     await pumpApp(tester, vault: vault);
+
+    await tester.enterText(find.byType(SearchBar), 'zzz');
+    await tester.pumpAndSettle();
+    expect(find.text('No matching accounts'), findsOneWidget);
+    await tapText(tester, 'Clear search');
+    expect(find.text('Acme'), findsOneWidget);
+    expect(find.text('Globex'), findsOneWidget);
 
     await tester.enterText(find.byType(SearchBar), 'glo');
     await tester.pumpAndSettle();

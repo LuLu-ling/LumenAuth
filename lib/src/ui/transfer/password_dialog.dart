@@ -95,11 +95,7 @@ class _PasswordDialogState<T> extends State<PasswordDialog<T>> {
     textInputAction: isLast ? TextInputAction.done : TextInputAction.next,
     onFieldSubmitted: isLast ? (_) => _submit() : null,
     validator: validator,
-    decoration: InputDecoration(
-      labelText: label,
-      errorText: error,
-      border: const OutlineInputBorder(),
-    ),
+    decoration: InputDecoration(labelText: label, errorText: error),
   );
 
   Future<void> _submit() async {

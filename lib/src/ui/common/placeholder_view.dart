@@ -4,13 +4,15 @@ import 'package:flutter/material.dart';
 class PlaceholderView extends StatelessWidget {
   const PlaceholderView({
     super.key,
-    required this.icon,
+    this.icon,
+    this.leading,
     required this.title,
     this.message,
     this.actions = const [],
-  });
+  }) : assert(icon != null || leading != null);
 
-  final IconData icon;
+  final IconData? icon;
+  final Widget? leading;
   final String title;
   final String? message;
   final List<Widget> actions;
@@ -25,12 +27,30 @@ class PlaceholderView extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 400),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            spacing: 16,
+            spacing: 14,
             children: [
-              Icon(icon, size: 56, color: colorScheme.primary),
+              leading ??
+                  Container(
+                    width: 72,
+                    height: 72,
+                    decoration: BoxDecoration(
+                      color: colorScheme.primaryContainer.withValues(
+                        alpha: 0.7,
+                      ),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      icon,
+                      size: 36,
+                      color: colorScheme.onPrimaryContainer,
+                    ),
+                  ),
+              const SizedBox(height: 2),
               Text(
                 title,
-                style: textTheme.titleLarge,
+                style: textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
                 textAlign: TextAlign.center,
               ),
               if (message case final message?)
@@ -38,10 +58,19 @@ class PlaceholderView extends StatelessWidget {
                   message,
                   style: textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant,
+                    height: 1.45,
                   ),
                   textAlign: TextAlign.center,
                 ),
-              ...actions,
+              if (actions.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.center,
+                  children: actions,
+                ),
+              ],
             ],
           ),
         ),

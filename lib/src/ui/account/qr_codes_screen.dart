@@ -28,6 +28,7 @@ class _QrCodesScreenState extends State<QrCodesScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final ThemeData(:colorScheme, :textTheme) = Theme.of(context);
     final total = widget.codes.length;
     return Scaffold(
       appBar: AppBar(title: Text(widget.title)),
@@ -36,16 +37,30 @@ class _QrCodesScreenState extends State<QrCodesScreen> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 400),
+              constraints: const BoxConstraints(maxWidth: 380),
               child: Column(
-                spacing: 24,
+                spacing: 20,
                 children: [
                   // Always dark on white: many scanners can't read the inverse.
                   AspectRatio(
                     aspectRatio: 1,
-                    child: Card.filled(
-                      margin: EdgeInsets.zero,
-                      color: Colors.white,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(
+                          color: colorScheme.outlineVariant.withValues(
+                            alpha: 0.6,
+                          ),
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.06),
+                            blurRadius: 20,
+                            offset: const Offset(0, 6),
+                          ),
+                        ],
+                      ),
                       child: Padding(
                         padding: const EdgeInsets.all(24),
                         child: PrettyQrView.data(
@@ -63,18 +78,39 @@ class _QrCodesScreenState extends State<QrCodesScreen> {
                       spacing: 16,
                       children: [
                         _buildStep(-1, Icons.chevron_left),
-                        Text(l10n.qrCodePage(_index + 1, total)),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: colorScheme.surfaceContainerHigh,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            l10n.qrCodePage(_index + 1, total),
+                            style: textTheme.labelLarge,
+                          ),
+                        ),
                         _buildStep(1, Icons.chevron_right),
                       ],
                     ),
-                  Text(l10n.qrCodeWarning, textAlign: TextAlign.center),
+                  _InfoBanner(
+                    icon: Icons.shield_outlined,
+                    text: l10n.qrCodeWarning,
+                    backgroundColor: colorScheme.secondaryContainer.withValues(
+                      alpha: 0.6,
+                    ),
+                    foregroundColor: colorScheme.onSecondaryContainer,
+                  ),
                   if (widget.omitted > 0)
-                    Text(
-                      l10n.transferOmitted(widget.omitted),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
+                    _InfoBanner(
+                      icon: Icons.info_outline,
+                      text: l10n.transferOmitted(widget.omitted),
+                      backgroundColor: colorScheme.errorContainer.withValues(
+                        alpha: 0.75,
                       ),
+                      foregroundColor: colorScheme.onErrorContainer,
                     ),
                 ],
               ),
@@ -96,4 +132,43 @@ class _QrCodesScreenState extends State<QrCodesScreen> {
       icon: Icon(icon),
     );
   }
+}
+
+class _InfoBanner extends StatelessWidget {
+  const _InfoBanner({
+    required this.icon,
+    required this.text,
+    required this.backgroundColor,
+    required this.foregroundColor,
+  });
+
+  final IconData icon;
+  final String text;
+  final Color backgroundColor;
+  final Color foregroundColor;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+    decoration: BoxDecoration(
+      color: backgroundColor,
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 10,
+      children: [
+        Icon(icon, size: 18, color: foregroundColor),
+        Expanded(
+          child: Text(
+            text,
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: foregroundColor, height: 1.4),
+          ),
+        ),
+      ],
+    ),
+  );
 }

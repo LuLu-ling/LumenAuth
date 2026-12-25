@@ -48,21 +48,29 @@ class _AccountFormScreenState extends ConsumerState<AccountFormScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: Text(_isNew ? l10n.addAccount : l10n.editAccount)),
       body: SafeArea(
+        bottom: false,
         child: Form(
           key: _form,
           child: SingleChildScrollView(
-            padding: context.pageInsets(top: 8),
+            padding: context.pageInsets(top: 12, end: 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 16,
               children: [
-                _textField(_issuer, l10n.service, autofocus: _isNew),
+                _textField(
+                  _issuer,
+                  l10n.service,
+                  prefixIcon: Icons.apps_rounded,
+                  autofocus: _isNew,
+                ),
                 _textField(
                   _name,
                   l10n.accountName,
+                  prefixIcon: Icons.person_outline_rounded,
                   validator: (name) =>
                       name!.trim().isEmpty && _issuer.text.trim().isEmpty
                       ? l10n.nameRequired
@@ -71,7 +79,9 @@ class _AccountFormScreenState extends ConsumerState<AccountFormScreen> {
                 _textField(
                   _secret,
                   l10n.secretKey,
+                  prefixIcon: Icons.key_outlined,
                   isObscured: !_isSecretVisible,
+                  monospace: true,
                   suffix: IconButton(
                     tooltip: _isSecretVisible
                         ? l10n.hideSecret
@@ -86,22 +96,49 @@ class _AccountFormScreenState extends ConsumerState<AccountFormScreen> {
                   validator: (secret) =>
                       _isValidSecret(secret!) ? null : l10n.invalidSecret,
                 ),
-                ExpansionTile(
-                  title: Text(l10n.advancedOptions),
-                  shape: const Border(),
-                  tilePadding: EdgeInsets.zero,
-                  // Collapsed fields must still be validated.
-                  maintainState: true,
-                  childrenPadding: const EdgeInsets.only(top: 8),
-                  children: _buildAdvancedOptions(context),
-                ),
-                FilledButton(
-                  onPressed: () => guard(context, _save),
-                  child: Text(
-                    MaterialLocalizations.of(context).saveButtonLabel,
+                Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: ExpansionTile(
+                    leading: Icon(
+                      Icons.tune_rounded,
+                      size: 20,
+                      color: colorScheme.primary,
+                    ),
+                    title: Text(
+                      l10n.advancedOptions,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    shape: const Border(),
+                    collapsedShape: const Border(),
+                    // Collapsed fields must still be validated.
+                    maintainState: true,
+                    childrenPadding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                    children: _buildAdvancedOptions(context),
                   ),
                 ),
               ],
+            ),
+          ),
+        ),
+      ),
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colorScheme.surface,
+          border: Border(
+            top: BorderSide(
+              color: colorScheme.outlineVariant.withValues(alpha: 0.45),
+            ),
+          ),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: context.pageInsets(top: 12, end: 12),
+            child: FilledButton(
+              onPressed: () => guard(context, _save),
+              child: Text(MaterialLocalizations.of(context).saveButtonLabel),
             ),
           ),
         ),
@@ -117,6 +154,7 @@ class _AccountFormScreenState extends ConsumerState<AccountFormScreen> {
         spacing: 16,
         children: [
           SegmentedButton(
+            showSelectedIcon: false,
             segments: [
               ButtonSegment(value: OtpType.totp, label: Text(l10n.timeBased)),
               ButtonSegment(
@@ -167,8 +205,10 @@ class _AccountFormScreenState extends ConsumerState<AccountFormScreen> {
   Widget _textField(
     TextEditingController controller,
     String label, {
+    IconData? prefixIcon,
     bool autofocus = false,
     bool isObscured = false,
+    bool monospace = false,
     Widget? suffix,
     FormFieldValidator<String>? validator,
   }) => TextFormField(
@@ -178,11 +218,18 @@ class _AccountFormScreenState extends ConsumerState<AccountFormScreen> {
     autocorrect: false,
     enableSuggestions: false,
     textInputAction: TextInputAction.next,
+    style: monospace
+        ? const TextStyle(
+            fontFamily: 'monospace',
+            letterSpacing: 0.8,
+            fontFeatures: [FontFeature.tabularFigures()],
+          )
+        : null,
     validator: validator,
     decoration: InputDecoration(
       labelText: label,
+      prefixIcon: prefixIcon == null ? null : Icon(prefixIcon, size: 20),
       suffixIcon: suffix,
-      border: const OutlineInputBorder(),
     ),
   );
 
@@ -203,10 +250,7 @@ class _AccountFormScreenState extends ConsumerState<AccountFormScreen> {
           ? context.l10n.invalidNumber(min, max)
           : null;
     },
-    decoration: InputDecoration(
-      labelText: label,
-      border: const OutlineInputBorder(),
-    ),
+    decoration: InputDecoration(labelText: label),
   );
 
   static bool _isValidSecret(String secret) {
@@ -253,7 +297,6 @@ class _AccountFormScreenState extends ConsumerState<AccountFormScreen> {
 
 class _LabeledChoice<T> extends StatelessWidget {
   const _LabeledChoice({
-    super.key,
     required this.label,
     required this.options,
     required this.selected,
