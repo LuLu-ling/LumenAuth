@@ -1,0 +1,160 @@
+{
+  "@@locale": "en",
+  "appTitle": "Lumen Auth",
+  "searchHint": "Search accounts",
+  "clearSearch": "Clear search",
+  "settings": "Settings",
+  "noAccounts": "No accounts yet",
+  "noAccountsHint": "Add an account to start generating verification codes.",
+  "noMatches": "No matching accounts",
+  "vaultError": "Your accounts couldn't be opened",
+  "vaultErrorHint": "The encrypted vault or its key in the system keychain can't be read. Your data hasn't been changed.",
+  "retry": "Try again",
+  "startFresh": "Start fresh",
+  "startFreshHint": "Lumen Auth will start with an empty list. The unreadable vault is kept as a backup file in the app's data folder.",
+  "addAccount": "Add account",
+  "editAccount": "Edit account",
+  "edit": "Edit",
+  "scanQrCode": "Scan QR code",
+  "scanHint": "Point the camera at a QR code",
+  "cameraError": "The camera isn't available. Check the camera permission in your system settings.",
+  "readQrImage": "Read QR code from image",
+  "noQrFound": "No QR code found in the image",
+  "pasteClipboard": "Paste from clipboard",
+  "pasteClipboardHint": "Setup link or QR code screenshot",
+  "clipboardEmpty": "No setup link or QR code on the clipboard",
+  "enterManually": "Enter details manually",
+  "unrecognizedFormat": "Unrecognized format. No accounts were found.",
+  "accountsAdded": "{count, plural, =0{No new accounts added} =1{1 account added} other{{count} accounts added}}",
+  "@accountsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "entriesSkipped": "{count, plural, =1{1 duplicate or unsupported entry skipped} other{{count} duplicate or unsupported entries skipped}}",
+  "@entriesSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "service": "Service",
+  "accountName": "Account name",
+  "secretKey": "Secret key",
+  "showSecret": "Show secret key",
+  "hideSecret": "Hide secret key",
+  "advancedOptions": "Advanced options",
+  "timeBased": "Time-based",
+  "counterBased": "Counter-based",
+  "algorithm": "Algorithm",
+  "digits": "Digits",
+  "period": "Refresh period (seconds)",
+  "counter": "Counter",
+  "nameRequired": "Enter a service or an account name",
+  "invalidSecret": "Enter a valid Base32 key",
+  "invalidNumber": "Enter a number from {min} to {max}",
+  "@invalidNumber": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteAccount": "Delete {name}?",
+  "@deleteAccount": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteAccountHint": "You won't be able to generate codes for this account anymore. This doesn't turn off two-factor authentication, so make sure you have another way to sign in.",
+  "codeCopied": "Code copied",
+  "nextCode": "Next code",
+  "codeHidden": "Code hidden",
+  "secondsLeft": "{count, plural, =1{1 second left} other{{count} seconds left}}",
+  "@secondsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "showQrCode": "Show QR code",
+  "qrCodeWarning": "Anyone who scans this code can generate your verification codes.",
+  "qrCodePage": "{page} of {total}",
+  "@qrCodePage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "appearance": "Appearance",
+  "theme": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "systemColors": "Use system colors",
+  "systemColorsHint": "Match your wallpaper or accent color",
+  "language": "Language",
+  "languageSystem": "System default",
+  "security": "Security",
+  "appLock": "App lock",
+  "appLockHint": "Unlock with your device's biometrics or screen lock",
+  "appLockUnavailable": "Not available on this device",
+  "hideCodes": "Hide codes",
+  "hideCodesHint": "Tap an account to copy its code and show it briefly",
+  "appLocked": "Lumen Auth is locked",
+  "unlock": "Unlock",
+  "authenticationReason": "Verify it's you to continue",
+  "importAndExport": "Import and export",
+  "importFile": "Import from file",
+  "importFileHint": "Encrypted backup or list of otpauth:// links",
+  "exportEncrypted": "Export encrypted backup",
+  "exportEncryptedHint": "Password-protected file",
+  "exportPlain": "Export as plain text",
+  "exportPlainHint": "Unencrypted otpauth:// links for other apps",
+  "exportPlainWarning": "Export without encryption?",
+  "exportPlainWarningHint": "Anyone who can read this file can generate your verification codes. Delete it as soon as you no longer need it.",
+  "exportAction": "Export",
+  "transferQr": "Transfer with QR codes",
+  "transferQrHint": "Works with Google Authenticator",
+  "transferOmitted": "{count, plural, =1{1 account isn't included because this format doesn't support its settings.} other{{count} accounts aren't included because this format doesn't support their settings.}}",
+  "@transferOmitted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exported": "Accounts exported",
+  "nothingToExport": "There are no accounts to export",
+  "password": "Password",
+  "confirmPassword": "Confirm password",
+  "setBackupPassword": "Set a backup password",
+  "setBackupPasswordHint": "You need this password to restore the backup. It can't be recovered.",
+  "enterBackupPassword": "Enter the backup password",
+  "passwordTooShort": "Use at least {count} characters",
+  "@passwordTooShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordMismatch": "The passwords don't match",
+  "wrongPassword": "Wrong password or damaged file",
+  "about": "About",
+  "openSourceLicenses": "Open-source licenses",
+  "operationFailed": "Something went wrong. Please try again."
+}

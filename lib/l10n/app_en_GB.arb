@@ -1,0 +1,8 @@
+{
+  "@@locale": "en_GB",
+  "unrecognizedFormat": "Unrecognised format. No accounts were found.",
+  "deleteAccountHint": "You won't be able to generate codes for this account any more. This doesn't turn off two-factor authentication, so make sure you have another way to sign in.",
+  "systemColors": "Use system colours",
+  "systemColorsHint": "Match your wallpaper or accent colour",
+  "openSourceLicenses": "Open-source licences"
+}

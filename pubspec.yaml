@@ -1,0 +1,39 @@
+name: lumen_auth
+description: A cross-platform two-factor authenticator.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  crypto: ^3.0.8
+  cryptography: ^2.9.0
+  dynamic_color: ^2.1.0
+  file_picker: ^13.6.3
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^3.5.0
+  flutter_secure_storage: ^11.2.0
+  intl: ^0.20.3
+  local_auth: ^3.0.4
+  mobile_scanner: ^7.5.1
+  pasteboard: ^0.6.2
+  path: ^1.9.1
+  path_provider: ^2.1.7
+  pretty_qr_code: ^3.6.0
+  protobuf: ^6.1.0
+  shared_preferences: ^2.5.6
+  zxing2: ^0.2.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  shared_preferences_platform_interface: ^2.4.2
+
+flutter:
+  uses-material-design: true
+  generate: true
